@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//ibatis.apache.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+<!-- 不使用namespace的话sql搜索定位会比较方便 -->
+<mapper namespace="com.keeay.anepoch.backend.service.dao.organizationinfo.OrganizationInfoMapper">
+	<resultMap id="organizationInfoResultMap" type="com.keeay.anepoch.backend.commons.model.OrganizationInfo">
+        <result property="id" column="id"/>
+        <result property="code" column="code"/>
+        <result property="parentCode" column="parent_code"/>
+        <result property="name" column="name"/>
+        <result property="showOrder" column="show_order"/>
+        <result property="activeStatus" column="active_status"/>
+        <result property="remark" column="remark"/>
+        <result property="createUser" column="create_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateUser" column="update_user"/>
+        <result property="updateTime" column="update_time"/>
+	</resultMap>
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="OrganizationInfoColumns">
+	    <![CDATA[
+		id,code,parent_code,name,show_order,active_status,remark,create_user,create_time,update_user,update_time
+	    ]]>
+	</sql>
+	<!--sql where查询条件定义-->
+	<sql id="listOrganizationInfoWhere">
+		<!-- ognl访问静态方法的表达式 为@class@method(args),以下为调用rapid中的Ognl.isNotEmpty()方法,还有其它方法如isNotBlank()可以使用，具体请查看Ognl类 -->
+		<where>
+			<if test="id!=null">
+				AND id = #{id}
+			</if>
+			<if test="code!=null and name != ''">
+				AND code = #{code}
+			</if>
+			<if test="parentCode!=null">
+				AND parent_code = #{parentCode}
+			</if>
+			<if test="name!=null and name != ''">
+				AND name = #{name}
+			</if>
+			<if test="showOrder!=null">
+				AND show_order = #{showOrder}
+			</if>
+			<if test="activeStatus!=null">
+				AND active_status = #{activeStatus}
+			</if>
+			<if test="remark!=null">
+				AND remark = #{remark}
+			</if>
+			<if test="createUser!=null">
+				AND create_user = #{createUser}
+			</if>
+			<if test="createTime!=null">
+				AND create_time = #{createTime}
+			</if>
+			<if test="updateUser!=null">
+				AND update_user = #{updateUser}
+			</if>
+			<if test="updateTime!=null">
+				AND update_time = #{updateTime}
+			</if>
+		</where>
+	</sql>
+	<!--sql limit查询条件定义-->
+	<sql id="limit">
+	<if test="_offset != null and _limit != null">
+			limit #{_offset}, #{_limit}
+		</if>
+		<if test="_offset == null and _limit != null">
+			limit #{_limit}
+		</if>
+		<if test="_offset == null and _limit == null">
+			<include refid="max_limit"/>
+		</if>
+	</sql>
+
+	<sql id="max_limit">
+		limit 500
+	</sql>
+
+	<sql id="orderby">
+		<choose>
+			<when test='_orderby != null'>
+				order by
+				<foreach collection="_orderby" item="item" index="index" separator=",">
+					${item}
+					</foreach>
+				</when>
+			<otherwise>
+				<include refid="orderById"/>
+				</otherwise>
+		</choose>
+	</sql>
+
+	<sql id="orderById">
+		order by create_time desc
+	</sql>
+
+	<!-- useGeneratedKeys="true" keyProperty="xxx" for sqlserver and mysql -->
+	<insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO organization_info
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+			<if test="id!=null">
+				id,
+			</if>
+			<if test="code!=null">
+				code,
+			</if>
+			<if test="parentCode!=null">
+				parent_code,
+			</if>
+			<if test="name!=null">
+				name,
+			</if>
+			<if test="showOrder!=null">
+				show_order,
+			</if>
+			<if test="activeStatus!=null">
+				active_status,
+			</if>
+			<if test="remark!=null">
+				remark,
+			</if>
+			<if test="createUser!=null">
+				create_user,
+			</if>
+			<if test="createTime!=null">
+				create_time,
+			</if>
+			<if test="updateUser!=null">
+				update_user,
+			</if>
+			<if test="updateTime!=null">
+				update_time,
+			</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+				<if test="id!=null">
+						#{id,jdbcType=BIGINT},
+				</if>
+				<if test="code!=null">
+						#{code,jdbcType=VARCHAR},
+				</if>
+				<if test="parentCode!=null">
+						#{parentCode,jdbcType=VARCHAR},
+				</if>
+				<if test="name!=null">
+						#{name,jdbcType=VARCHAR},
+				</if>
+				<if test="showOrder!=null">
+						#{showOrder,jdbcType=INTEGER},
+				</if>
+				<if test="activeStatus!=null">
+						#{activeStatus,jdbcType=BIT},
+				</if>
+				<if test="remark!=null">
+						#{remark,jdbcType=VARCHAR},
+				</if>
+				<if test="createUser!=null">
+						#{createUser,jdbcType=VARCHAR},
+				</if>
+				<if test="createTime!=null">
+						#{createTime,jdbcType=TIMESTAMP},
+				</if>
+				<if test="updateUser!=null">
+						#{updateUser,jdbcType=VARCHAR},
+				</if>
+				<if test="updateTime!=null">
+						#{updateTime,jdbcType=TIMESTAMP}
+				</if>
+        </trim>
+	</insert>
+
+	<update id="update" >
+        UPDATE organization_info SET
+		<trim suffixOverrides=",">
+	        <if test="code!=null">
+	        code = #{code,jdbcType=VARCHAR} ,
+	        </if>
+	        <if test="parentCode!=null">
+	        parent_code = #{parentCode,jdbcType=VARCHAR} ,
+	        </if>
+	        <if test="name!=null">
+	        name = #{name,jdbcType=VARCHAR} ,
+	        </if>
+	        <if test="showOrder!=null">
+	        show_order = #{showOrder,jdbcType=INTEGER} ,
+	        </if>
+	        <if test="activeStatus!=null">
+	        active_status = #{activeStatus,jdbcType=BIT} ,
+	        </if>
+	        <if test="remark!=null">
+	        remark = #{remark,jdbcType=VARCHAR} ,
+	        </if>
+	        <if test="createUser!=null">
+	        create_user = #{createUser,jdbcType=VARCHAR} ,
+	        </if>
+	        <if test="createTime!=null">
+	        create_time = #{createTime,jdbcType=TIMESTAMP} ,
+	        </if>
+	        <if test="updateUser!=null">
+	        update_user = #{updateUser,jdbcType=VARCHAR} ,
+	        </if>
+	        <if test="updateTime!=null">
+	        update_time = #{updateTime,jdbcType=TIMESTAMP} ,
+	        </if>
+		</trim>
+        WHERE 
+	        id = #{id} 
+	</update>
+
+	<!--逻辑删除记录-->
+	<delete id="delete">
+		UPDATE organization_info SET delete_flag = 1
+		<include refid="listOrganizationInfoWhere"/>
+	</delete>
+
+	<!--逻辑删除记录-->
+	<delete id="deleteByCode">
+		delete from organization_info
+		where
+		code = #{code}
+	</delete>
+
+    <!--
+    	分页查询已经使用Dialect进行分页,也可以不使用Dialect直接编写分页
+    	因为分页查询将传 offset,pageSize,lastRows 三个参数,不同的数据库可以根于此三个参数属性应用不同的分页实现
+    -->
+
+	<!--全量查询-->
+    <select id="list" resultMap="organizationInfoResultMap">
+    	SELECT <include refid="OrganizationInfoColumns" /> FROM organization_info
+		<include refid="listOrganizationInfoWhere"/>
+    </select>
+
+	<!--根据codeList查询-->
+	<select id="getListByCodes" resultMap="organizationInfoResultMap">
+		SELECT <include refid="OrganizationInfoColumns" /> FROM organization_info
+		where
+		code in
+		<foreach collection="organizationCodeList" item="code" open="(" separator="," close=")">
+			#{code}
+		</foreach>
+	</select>
+
+	<!--该方法适用于，获取的数据条数小于等于1 如有特殊需要自己实现-->
+	<select id="getDetailById" resultMap="organizationInfoResultMap">
+		SELECT <include refid="OrganizationInfoColumns" />
+		FROM organization_info
+		where id = #{id}
+	</select>
+</mapper>
+

@@ -1,0 +1,7 @@
+anepoch-biz/target
+anepoch-commons/target
+anepoch-service/target
+anepoch-web/target
+
+.idea
+logs

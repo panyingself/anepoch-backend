@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.keeay.anepoch.backend.service.dao.verification.VerificationCodeMapper">
+
+  <resultMap id="BaseResultMap" type="com.keeay.anepoch.backend.commons.model.VerificationCode">
+    <id     column="id"          property="id"          javaType="Long"/>
+    <result column="biz_type"    property="bizType"    javaType="String"/>
+    <result column="target"      property="target"      javaType="String"/>
+    <result column="code"        property="code"        javaType="String"/>
+    <result column="ext"         property="ext"         javaType="String"/>
+    <result column="expire_time" property="expireTime" javaType="java.util.Date"/>
+    <result column="created_at"  property="createdAt"  javaType="java.util.Date"/>
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, biz_type, target, code, ext, expire_time, created_at
+  </sql>
+
+  <insert id="insert" parameterType="com.keeay.anepoch.backend.commons.model.VerificationCode" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO verification_code (biz_type, target, code, ext, expire_time)
+    VALUES (#{bizType}, #{target}, #{code}, #{ext}, #{expireTime})
+  </insert>
+
+  <update id="update" parameterType="com.keeay.anepoch.backend.commons.model.VerificationCode">
+    UPDATE verification_code
+    SET code = #{code}, ext = #{ext}, expire_time = #{expireTime}
+    WHERE biz_type = #{bizType} AND target = #{target}
+  </update>
+
+  <select id="getDetailById" resultMap="BaseResultMap">
+    SELECT <include refid="Base_Column_List"/> FROM verification_code WHERE id = #{id}
+  </select>
+
+  <select id="list" resultMap="BaseResultMap">
+    SELECT <include refid="Base_Column_List"/> FROM verification_code
+    <where>
+      <if test="bizType != null">AND biz_type = #{bizType}</if>
+      <if test="target != null">AND target = #{target}</if>
+    </where>
+  </select>
+
+  <delete id="delete">
+    DELETE FROM verification_code WHERE id = #{id}
+  </delete>
+
+  <select id="findActive" resultMap="BaseResultMap">
+    SELECT <include refid="Base_Column_List"/>
+    FROM verification_code
+    WHERE biz_type = #{bizType}
+      AND target = #{target}
+      AND expire_time &gt; #{now}
+    ORDER BY id DESC LIMIT 1
+  </select>
+
+  <delete id="deleteByBizAndTarget">
+    DELETE FROM verification_code WHERE biz_type = #{bizType} AND target = #{target}
+  </delete>
+
+</mapper>

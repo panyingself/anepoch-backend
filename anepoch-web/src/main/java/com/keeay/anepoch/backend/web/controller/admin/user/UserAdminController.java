@@ -56,7 +56,7 @@ public class UserAdminController {
     /**
      * 分页查询用户
      */
-    @GetMapping
+    @GetMapping("pageList")
     public PageResponse<UserItemResponse> pageList(@RequestParam(defaultValue = "1") Integer page,
                                                    @RequestParam(defaultValue = "10") Integer pageSize,
                                                    @RequestParam(required = false) String keyword,
@@ -80,16 +80,16 @@ public class UserAdminController {
     /**
      * 新增用户
      */
-    @PostMapping
-    public void create(@RequestBody UserSaveRequest request) {
+    @PostMapping("add")
+    public void add(@RequestBody UserSaveRequest request) {
         userInfoBiz.add(buildSaveBo(request, false));
     }
 
     /**
      * 编辑用户
      */
-    @PutMapping
-    public void update(@RequestBody UserSaveRequest request) {
+    @PutMapping("editById")
+    public void editById(@RequestBody UserSaveRequest request) {
         if (Objects.isNull(request.getId())) {
             throw new BizException("用户id不能为空");
         }
@@ -99,8 +99,8 @@ public class UserAdminController {
     /**
      * 删除用户
      */
-    @DeleteMapping
-    public void delete(@RequestParam Long id) {
+    @DeleteMapping("remove")
+    public void remove(@RequestParam Long id) {
         UserInfoBo userInfoBo = userInfoBiz.fetchDetailById(id);
         if (Objects.isNull(userInfoBo)) {
             throw new BizException("用户不存在");

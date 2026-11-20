@@ -76,8 +76,8 @@ public class DeptAdminController {
     /**
      * 新增组织
      */
-    @PostMapping("depts")
-    public void create(@RequestBody DeptSaveRequest request) {
+    @PostMapping("depts/add")
+    public void add(@RequestBody DeptSaveRequest request) {
         OrganizationInfoBo bo = new OrganizationInfoBo();
         bo.setName(StringUtils.trim(request.getName()));
         bo.setCode(StringUtils.trim(request.getCode()));
@@ -92,10 +92,10 @@ public class DeptAdminController {
     }
 
     /**
-     * 编辑组织
+     * 根据id修改组织
      */
-    @PutMapping("depts")
-    public void update(@RequestBody DeptSaveRequest request) {
+    @PutMapping("depts/editById")
+    public void editById(@RequestBody DeptSaveRequest request) {
         if (Objects.isNull(request.getId())) {
             throw new BizException("组织id不能为空");
         }
@@ -129,8 +129,8 @@ public class DeptAdminController {
     /**
      * 删除组织（存在下级组织时不允许删除）
      */
-    @DeleteMapping("depts")
-    public void delete(@RequestParam Long id) {
+    @DeleteMapping("depts/remove")
+    public void remove(@RequestParam Long id) {
         List<OrganizationInfoBo> flatList = flatten(organizationInfoBiz.getTreeList(new OrganizationInfoBo()));
         OrganizationInfoBo currentNode = flatList.stream()
                 .filter(data -> Objects.equals(data.getId(), id))
@@ -147,8 +147,8 @@ public class DeptAdminController {
     /**
      * 查询某组织下的成员列表
      */
-    @GetMapping("depts/{id}/members")
-    public List<DeptMemberResponse> members(@PathVariable Long id) {
+    @GetMapping("depts/{id}/members/listMembers")
+    public List<DeptMemberResponse> listMembers(@PathVariable Long id) {
         OrganizationInfoBo organization = requireOrganization(id);
         UserInfoBo queryBo = new UserInfoBo();
         queryBo.setOrganizationCode(organization.getCode());
@@ -160,8 +160,8 @@ public class DeptAdminController {
     /**
      * 在指定组织下新增成员
      */
-    @PostMapping("depts/{id}/members")
-    public void createMember(@PathVariable Long id, @RequestBody DeptMemberSaveRequest request) {
+    @PostMapping("depts/{id}/members/addMember")
+    public void addMember(@PathVariable Long id, @RequestBody DeptMemberSaveRequest request) {
         OrganizationInfoBo organization = requireOrganization(id);
         UserInfoBo bo = new UserInfoBo();
         bo.setOrganizationCode(organization.getCode());
@@ -182,8 +182,8 @@ public class DeptAdminController {
     /**
      * 删除组织成员
      */
-    @DeleteMapping("dept-members/{memberId}")
-    public void deleteMember(@PathVariable Long memberId) {
+    @DeleteMapping("dept-members/{memberId}/removeMember")
+    public void removeMember(@PathVariable Long memberId) {
         UserInfoBo userInfoBo = userInfoBiz.fetchDetailById(memberId);
         if (Objects.isNull(userInfoBo)) {
             throw new BizException("成员不存在");

@@ -56,7 +56,7 @@ public class RoleAdminController {
     /**
      * 查询全部角色
      */
-    @GetMapping
+    @GetMapping("list")
     public List<RoleItemResponse> list() {
         return roleInfoBiz.list(new RoleInfoBo()).stream()
                 .map(this::toResponse)
@@ -66,16 +66,16 @@ public class RoleAdminController {
     /**
      * 新增角色
      */
-    @PostMapping
-    public void create(@RequestBody RoleSaveRequest request) {
+    @PostMapping("add")
+    public void add(@RequestBody RoleSaveRequest request) {
         roleInfoBiz.add(buildSaveBo(request, false));
     }
 
     /**
      * 编辑角色
      */
-    @PutMapping
-    public void update(@RequestBody RoleSaveRequest request) {
+    @PutMapping("editById")
+    public void editById(@RequestBody RoleSaveRequest request) {
         if (Objects.isNull(request.getId())) {
             throw new BizException("角色id不能为空");
         }
@@ -85,8 +85,8 @@ public class RoleAdminController {
     /**
      * 删除角色
      */
-    @DeleteMapping
-    public void delete(@RequestParam Long id) {
+    @DeleteMapping("remove")
+    public void remove(@RequestParam Long id) {
         RoleInfoBo roleInfoBo = requireRole(id);
         roleInfoBiz.removeByCode(roleInfoBo.getRoleCode());
     }

@@ -89,8 +89,8 @@ public class ResourceAdminController {
     /**
      * 新增资源
      */
-    @PostMapping
-    public void create(@RequestBody ResourceSaveRequest request) {
+    @PostMapping("add")
+    public void add(@RequestBody ResourceSaveRequest request) {
         List<MenuInfoBo> flatList = flatten(menuInfoBiz.fetchTreeList());
         String parentMenuCode = resolveParentCode(request.getParentId(), flatList);
         validateParentType(request.getParentId(), flatList);
@@ -109,8 +109,8 @@ public class ResourceAdminController {
     /**
      * 编辑资源
      */
-    @PutMapping
-    public void update(@RequestBody ResourceSaveRequest request) {
+    @PutMapping("editById")
+    public void editById(@RequestBody ResourceSaveRequest request) {
         if (Objects.isNull(request.getId())) {
             throw new BizException("资源id不能为空");
         }
@@ -145,8 +145,8 @@ public class ResourceAdminController {
     /**
      * 删除资源（存在子资源时不允许删除）
      */
-    @DeleteMapping
-    public void delete(@RequestParam Long id) {
+    @DeleteMapping("remove")
+    public void remove(@RequestParam Long id) {
         MenuInfoBo currentNode = flatten(menuInfoBiz.fetchTreeList()).stream()
                 .filter(data -> Objects.equals(data.getId(), id))
                 .findFirst()

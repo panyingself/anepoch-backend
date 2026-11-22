@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//ibatis.apache.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 不使用namespace的话sql搜索定位会比较方便 -->
+<mapper namespace="com.keeay.anepoch.backend.service.dao.securityiprule.SecurityIpRuleMapper">
+    <resultMap id="securityIpRuleResultMap" type="com.keeay.anepoch.backend.commons.model.SecurityIpRule">
+        <result property="id" column="id"/>
+        <result property="ipValue" column="ip_value"/>
+        <result property="ruleType" column="rule_type"/>
+        <result property="enabled" column="enabled"/>
+        <result property="remark" column="remark"/>
+        <result property="createUser" column="create_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateUser" column="update_user"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+    <!-- 用于select查询公用抽取的列 -->
+    <sql id="SecurityIpRuleColumns">
+        <![CDATA[
+		id,ip_value,rule_type,enabled,remark,create_user,create_time,update_user,update_time
+	    ]]>
+    </sql>
+    <!--sql where查询条件定义-->
+    <sql id="listSecurityIpRuleWhere">
+        <where>
+            <if test="id!=null">
+                AND id = #{id}
+            </if>
+            <if test="ipValue!=null">
+                AND ip_value = #{ipValue}
+            </if>
+            <if test="ruleType!=null">
+                AND rule_type = #{ruleType}
+            </if>
+            <if test="enabled!=null">
+                AND enabled = #{enabled}
+            </if>
+            <if test="remark!=null">
+                AND remark = #{remark}
+            </if>
+            <if test="createUser!=null">
+                AND create_user = #{createUser}
+            </if>
+            <if test="createTime!=null">
+                AND create_time = #{createTime}
+            </if>
+            <if test="updateUser!=null">
+                AND update_user = #{updateUser}
+            </if>
+            <if test="updateTime!=null">
+                AND update_time = #{updateTime}
+            </if>
+        </where>
+    </sql>
+    <!--sql limit查询条件定义-->
+    <sql id="limit">
+        <if test="_offset != null and _limit != null">
+            limit #{_offset}, #{_limit}
+        </if>
+        <if test="_offset == null and _limit != null">
+            limit #{_limit}
+        </if>
+        <if test="_offset == null and _limit == null">
+            <include refid="max_limit"/>
+        </if>
+    </sql>
+
+    <sql id="max_limit">
+        limit 500
+    </sql>
+
+    <sql id="orderby">
+        <choose>
+            <when test='_orderby != null'>
+                order by
+                <foreach collection="_orderby" item="item" index="index" separator=",">
+                    ${item}
+                </foreach>
+            </when>
+            <otherwise>
+                <include refid="orderById"/>
+            </otherwise>
+        </choose>
+    </sql>
+
+    <sql id="orderById">
+        order by create_time desc
+    </sql>
+
+    <!-- useGeneratedKeys="true" keyProperty="xxx" for sqlserver and mysql -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO security_ip_rule
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id!=null">
+                id,
+            </if>
+            <if test="ipValue!=null">
+                ip_value,
+            </if>
+            <if test="ruleType!=null">
+                rule_type,
+            </if>
+            <if test="enabled!=null">
+                enabled,
+            </if>
+            <if test="remark!=null">
+                remark,
+            </if>
+            <if test="createUser!=null">
+                create_user,
+            </if>
+            <if test="createTime!=null">
+                create_time,
+            </if>
+            <if test="updateUser!=null">
+                update_user,
+            </if>
+            <if test="updateTime!=null">
+                update_time,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id!=null">
+                #{id,jdbcType=BIGINT},
+            </if>
+            <if test="ipValue!=null">
+                #{ipValue,jdbcType=VARCHAR},
+            </if>
+            <if test="ruleType!=null">
+                #{ruleType,jdbcType=VARCHAR},
+            </if>
+            <if test="enabled!=null">
+                #{enabled,jdbcType=INTEGER},
+            </if>
+            <if test="remark!=null">
+                #{remark,jdbcType=VARCHAR},
+            </if>
+            <if test="createUser!=null">
+                #{createUser,jdbcType=VARCHAR},
+            </if>
+            <if test="createTime!=null">
+                #{createTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="updateUser!=null">
+                #{updateUser,jdbcType=VARCHAR},
+            </if>
+            <if test="updateTime!=null">
+                #{updateTime,jdbcType=TIMESTAMP},
+            </if>
+        </trim>
+    </insert>
+
+    <update id="update">
+        UPDATE security_ip_rule SET
+        <trim suffixOverrides=",">
+            <if test="ipValue!=null">
+                ip_value = #{ipValue,jdbcType=VARCHAR} ,
+            </if>
+            <if test="ruleType!=null">
+                rule_type = #{ruleType,jdbcType=VARCHAR} ,
+            </if>
+            <if test="enabled!=null">
+                enabled = #{enabled,jdbcType=INTEGER} ,
+            </if>
+            <if test="remark!=null">
+                remark = #{remark,jdbcType=VARCHAR} ,
+            </if>
+            <if test="createUser!=null">
+                create_user = #{createUser,jdbcType=VARCHAR} ,
+            </if>
+            <if test="createTime!=null">
+                create_time = #{createTime,jdbcType=TIMESTAMP} ,
+            </if>
+            <if test="updateUser!=null">
+                update_user = #{updateUser,jdbcType=VARCHAR} ,
+            </if>
+            <if test="updateTime!=null">
+                update_time = #{updateTime,jdbcType=TIMESTAMP}
+            </if>
+        </trim>
+        WHERE
+        id = #{id}
+    </update>
+
+    <!--物理删除记录-->
+    <delete id="delete">
+        delete from security_ip_rule where id = #{id}
+    </delete>
+
+    <!--根据id物理删除记录-->
+    <delete id="deleteById">
+        delete from security_ip_rule where id = #{id}
+    </delete>
+
+    <!--
+    	分页查询已经使用Dialect进行分页,也可以不使用Dialect直接编写分页
+    	因为分页查询将传 offset,pageSize,lastRows 三个参数,不同的数据库可以根于此三个参数属性应用不同的分页实现
+    -->
+    <!--分页查询-->
+    <select id="pageList" resultMap="securityIpRuleResultMap">
+        SELECT
+        <include refid="SecurityIpRuleColumns"/>
+        FROM security_ip_rule
+        WHERE 1 = 1
+        <if test="ruleType != null and ruleType != ''">
+            AND rule_type = #{ruleType}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (ip_value LIKE concat('%', #{keyword}, '%') OR remark LIKE concat('%', #{keyword}, '%'))
+        </if>
+        <if test="enabled != null">
+            AND enabled = #{enabled}
+        </if>
+        order by create_time desc
+    </select>
+    <!--全量查询-->
+    <select id="list" resultMap="securityIpRuleResultMap">
+        SELECT
+        <include refid="SecurityIpRuleColumns"/>
+        FROM security_ip_rule
+        <include refid="listSecurityIpRuleWhere"/>
+    </select>
+
+    <!--该方法适用于，获取的数据条数小于等于1 如有特殊需要自己实现-->
+    <select id="getDetailById" resultMap="securityIpRuleResultMap">
+        SELECT
+        <include refid="SecurityIpRuleColumns"/>
+        FROM security_ip_rule
+        where id = #{id}
+    </select>
+</mapper>

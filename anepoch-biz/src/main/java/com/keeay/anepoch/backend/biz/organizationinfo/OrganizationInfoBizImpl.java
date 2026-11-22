@@ -61,7 +61,7 @@ public class OrganizationInfoBizImpl implements OrganizationInfoBiz {
                 return true;
             }
         }.execute();
-  `  }
+    }
 
     /**
      * 修改 record

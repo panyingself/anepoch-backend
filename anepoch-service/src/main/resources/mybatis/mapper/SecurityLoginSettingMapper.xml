@@ -1,0 +1,369 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//ibatis.apache.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 不使用namespace的话sql搜索定位会比较方便 -->
+<mapper namespace="com.keeay.anepoch.backend.service.dao.securityloginsetting.SecurityLoginSettingMapper">
+    <resultMap id="securityLoginSettingResultMap" type="com.keeay.anepoch.backend.commons.model.SecurityLoginSetting">
+        <result property="id" column="id"/>
+        <result property="smsLoginEnabled" column="sms_login_enabled"/>
+        <result property="geetestEnabled" column="geetest_enabled"/>
+        <result property="passwordMinLength" column="password_min_length"/>
+        <result property="passwordExpireDays" column="password_expire_days"/>
+        <result property="passwordComplexity" column="password_complexity"/>
+        <result property="passwordProhibitReuse" column="password_prohibit_reuse"/>
+        <result property="passwordReuseCount" column="password_reuse_count"/>
+        <result property="lockoutEnabled" column="lockout_enabled"/>
+        <result property="lockoutMaxFailCount" column="lockout_max_fail_count"/>
+        <result property="lockoutLockMinutes" column="lockout_lock_minutes"/>
+        <result property="totpEnabled" column="totp_enabled"/>
+        <result property="totpForceBind" column="totp_force_bind"/>
+        <result property="totpAllowSelfBind" column="totp_allow_self_bind"/>
+        <result property="totpAllowUnbind" column="totp_allow_unbind"/>
+        <result property="sessionTimeoutMinutes" column="session_timeout_minutes"/>
+        <result property="sessionMaxSessions" column="session_max_sessions"/>
+        <result property="sessionSingleSignOn" column="session_single_sign_on"/>
+        <result property="createUser" column="create_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateUser" column="update_user"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+    <!-- 用于select查询公用抽取的列 -->
+    <sql id="SecurityLoginSettingColumns">
+        <![CDATA[
+		id,sms_login_enabled,geetest_enabled,password_min_length,password_expire_days,password_complexity,password_prohibit_reuse,password_reuse_count,lockout_enabled,lockout_max_fail_count,lockout_lock_minutes,totp_enabled,totp_force_bind,totp_allow_self_bind,totp_allow_unbind,session_timeout_minutes,session_max_sessions,session_single_sign_on,create_user,create_time,update_user,update_time
+	    ]]>
+    </sql>
+    <!--sql where查询条件定义-->
+    <sql id="listSecurityLoginSettingWhere">
+        <where>
+            <if test="id!=null">
+                AND id = #{id}
+            </if>
+            <if test="smsLoginEnabled!=null">
+                AND sms_login_enabled = #{smsLoginEnabled}
+            </if>
+            <if test="geetestEnabled!=null">
+                AND geetest_enabled = #{geetestEnabled}
+            </if>
+            <if test="passwordMinLength!=null">
+                AND password_min_length = #{passwordMinLength}
+            </if>
+            <if test="passwordExpireDays!=null">
+                AND password_expire_days = #{passwordExpireDays}
+            </if>
+            <if test="passwordComplexity!=null">
+                AND password_complexity = #{passwordComplexity}
+            </if>
+            <if test="passwordProhibitReuse!=null">
+                AND password_prohibit_reuse = #{passwordProhibitReuse}
+            </if>
+            <if test="passwordReuseCount!=null">
+                AND password_reuse_count = #{passwordReuseCount}
+            </if>
+            <if test="lockoutEnabled!=null">
+                AND lockout_enabled = #{lockoutEnabled}
+            </if>
+            <if test="lockoutMaxFailCount!=null">
+                AND lockout_max_fail_count = #{lockoutMaxFailCount}
+            </if>
+            <if test="lockoutLockMinutes!=null">
+                AND lockout_lock_minutes = #{lockoutLockMinutes}
+            </if>
+            <if test="totpEnabled!=null">
+                AND totp_enabled = #{totpEnabled}
+            </if>
+            <if test="totpForceBind!=null">
+                AND totp_force_bind = #{totpForceBind}
+            </if>
+            <if test="totpAllowSelfBind!=null">
+                AND totp_allow_self_bind = #{totpAllowSelfBind}
+            </if>
+            <if test="totpAllowUnbind!=null">
+                AND totp_allow_unbind = #{totpAllowUnbind}
+            </if>
+            <if test="sessionTimeoutMinutes!=null">
+                AND session_timeout_minutes = #{sessionTimeoutMinutes}
+            </if>
+            <if test="sessionMaxSessions!=null">
+                AND session_max_sessions = #{sessionMaxSessions}
+            </if>
+            <if test="sessionSingleSignOn!=null">
+                AND session_single_sign_on = #{sessionSingleSignOn}
+            </if>
+            <if test="createUser!=null">
+                AND create_user = #{createUser}
+            </if>
+            <if test="createTime!=null">
+                AND create_time = #{createTime}
+            </if>
+            <if test="updateUser!=null">
+                AND update_user = #{updateUser}
+            </if>
+            <if test="updateTime!=null">
+                AND update_time = #{updateTime}
+            </if>
+        </where>
+    </sql>
+    <!--sql limit查询条件定义-->
+    <sql id="limit">
+        <if test="_offset != null and _limit != null">
+            limit #{_offset}, #{_limit}
+        </if>
+        <if test="_offset == null and _limit != null">
+            limit #{_limit}
+        </if>
+        <if test="_offset == null and _limit == null">
+            <include refid="max_limit"/>
+        </if>
+    </sql>
+
+    <sql id="max_limit">
+        limit 500
+    </sql>
+
+    <sql id="orderby">
+        <choose>
+            <when test='_orderby != null'>
+                order by
+                <foreach collection="_orderby" item="item" index="index" separator=",">
+                    ${item}
+                </foreach>
+            </when>
+            <otherwise>
+                <include refid="orderById"/>
+            </otherwise>
+        </choose>
+    </sql>
+
+    <sql id="orderById">
+        order by create_time desc
+    </sql>
+
+    <!-- useGeneratedKeys="true" keyProperty="xxx" for sqlserver and mysql -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO security_login_setting
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id!=null">
+                id,
+            </if>
+            <if test="smsLoginEnabled!=null">
+                sms_login_enabled,
+            </if>
+            <if test="geetestEnabled!=null">
+                geetest_enabled,
+            </if>
+            <if test="passwordMinLength!=null">
+                password_min_length,
+            </if>
+            <if test="passwordExpireDays!=null">
+                password_expire_days,
+            </if>
+            <if test="passwordComplexity!=null">
+                password_complexity,
+            </if>
+            <if test="passwordProhibitReuse!=null">
+                password_prohibit_reuse,
+            </if>
+            <if test="passwordReuseCount!=null">
+                password_reuse_count,
+            </if>
+            <if test="lockoutEnabled!=null">
+                lockout_enabled,
+            </if>
+            <if test="lockoutMaxFailCount!=null">
+                lockout_max_fail_count,
+            </if>
+            <if test="lockoutLockMinutes!=null">
+                lockout_lock_minutes,
+            </if>
+            <if test="totpEnabled!=null">
+                totp_enabled,
+            </if>
+            <if test="totpForceBind!=null">
+                totp_force_bind,
+            </if>
+            <if test="totpAllowSelfBind!=null">
+                totp_allow_self_bind,
+            </if>
+            <if test="totpAllowUnbind!=null">
+                totp_allow_unbind,
+            </if>
+            <if test="sessionTimeoutMinutes!=null">
+                session_timeout_minutes,
+            </if>
+            <if test="sessionMaxSessions!=null">
+                session_max_sessions,
+            </if>
+            <if test="sessionSingleSignOn!=null">
+                session_single_sign_on,
+            </if>
+            <if test="createUser!=null">
+                create_user,
+            </if>
+            <if test="createTime!=null">
+                create_time,
+            </if>
+            <if test="updateUser!=null">
+                update_user,
+            </if>
+            <if test="updateTime!=null">
+                update_time,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id!=null">
+                #{id,jdbcType=BIGINT},
+            </if>
+            <if test="smsLoginEnabled!=null">
+                #{smsLoginEnabled,jdbcType=BIT},
+            </if>
+            <if test="geetestEnabled!=null">
+                #{geetestEnabled,jdbcType=BIT},
+            </if>
+            <if test="passwordMinLength!=null">
+                #{passwordMinLength,jdbcType=INTEGER},
+            </if>
+            <if test="passwordExpireDays!=null">
+                #{passwordExpireDays,jdbcType=INTEGER},
+            </if>
+            <if test="passwordComplexity!=null">
+                #{passwordComplexity,jdbcType=VARCHAR},
+            </if>
+            <if test="passwordProhibitReuse!=null">
+                #{passwordProhibitReuse,jdbcType=BIT},
+            </if>
+            <if test="passwordReuseCount!=null">
+                #{passwordReuseCount,jdbcType=INTEGER},
+            </if>
+            <if test="lockoutEnabled!=null">
+                #{lockoutEnabled,jdbcType=BIT},
+            </if>
+            <if test="lockoutMaxFailCount!=null">
+                #{lockoutMaxFailCount,jdbcType=INTEGER},
+            </if>
+            <if test="lockoutLockMinutes!=null">
+                #{lockoutLockMinutes,jdbcType=INTEGER},
+            </if>
+            <if test="totpEnabled!=null">
+                #{totpEnabled,jdbcType=BIT},
+            </if>
+            <if test="totpForceBind!=null">
+                #{totpForceBind,jdbcType=BIT},
+            </if>
+            <if test="totpAllowSelfBind!=null">
+                #{totpAllowSelfBind,jdbcType=BIT},
+            </if>
+            <if test="totpAllowUnbind!=null">
+                #{totpAllowUnbind,jdbcType=BIT},
+            </if>
+            <if test="sessionTimeoutMinutes!=null">
+                #{sessionTimeoutMinutes,jdbcType=INTEGER},
+            </if>
+            <if test="sessionMaxSessions!=null">
+                #{sessionMaxSessions,jdbcType=INTEGER},
+            </if>
+            <if test="sessionSingleSignOn!=null">
+                #{sessionSingleSignOn,jdbcType=BIT},
+            </if>
+            <if test="createUser!=null">
+                #{createUser,jdbcType=VARCHAR},
+            </if>
+            <if test="createTime!=null">
+                #{createTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="updateUser!=null">
+                #{updateUser,jdbcType=VARCHAR},
+            </if>
+            <if test="updateTime!=null">
+                #{updateTime,jdbcType=TIMESTAMP},
+            </if>
+        </trim>
+    </insert>
+
+    <update id="update">
+        UPDATE security_login_setting SET
+        <trim suffixOverrides=",">
+            <if test="smsLoginEnabled!=null">
+                sms_login_enabled = #{smsLoginEnabled,jdbcType=BIT} ,
+            </if>
+            <if test="geetestEnabled!=null">
+                geetest_enabled = #{geetestEnabled,jdbcType=BIT} ,
+            </if>
+            <if test="passwordMinLength!=null">
+                password_min_length = #{passwordMinLength,jdbcType=INTEGER} ,
+            </if>
+            <if test="passwordExpireDays!=null">
+                password_expire_days = #{passwordExpireDays,jdbcType=INTEGER} ,
+            </if>
+            <if test="passwordComplexity!=null">
+                password_complexity = #{passwordComplexity,jdbcType=VARCHAR} ,
+            </if>
+            <if test="passwordProhibitReuse!=null">
+                password_prohibit_reuse = #{passwordProhibitReuse,jdbcType=BIT} ,
+            </if>
+            <if test="passwordReuseCount!=null">
+                password_reuse_count = #{passwordReuseCount,jdbcType=INTEGER} ,
+            </if>
+            <if test="lockoutEnabled!=null">
+                lockout_enabled = #{lockoutEnabled,jdbcType=BIT} ,
+            </if>
+            <if test="lockoutMaxFailCount!=null">
+                lockout_max_fail_count = #{lockoutMaxFailCount,jdbcType=INTEGER} ,
+            </if>
+            <if test="lockoutLockMinutes!=null">
+                lockout_lock_minutes = #{lockoutLockMinutes,jdbcType=INTEGER} ,
+            </if>
+            <if test="totpEnabled!=null">
+                totp_enabled = #{totpEnabled,jdbcType=BIT} ,
+            </if>
+            <if test="totpForceBind!=null">
+                totp_force_bind = #{totpForceBind,jdbcType=BIT} ,
+            </if>
+            <if test="totpAllowSelfBind!=null">
+                totp_allow_self_bind = #{totpAllowSelfBind,jdbcType=BIT} ,
+            </if>
+            <if test="totpAllowUnbind!=null">
+                totp_allow_unbind = #{totpAllowUnbind,jdbcType=BIT} ,
+            </if>
+            <if test="sessionTimeoutMinutes!=null">
+                session_timeout_minutes = #{sessionTimeoutMinutes,jdbcType=INTEGER} ,
+            </if>
+            <if test="sessionMaxSessions!=null">
+                session_max_sessions = #{sessionMaxSessions,jdbcType=INTEGER} ,
+            </if>
+            <if test="sessionSingleSignOn!=null">
+                session_single_sign_on = #{sessionSingleSignOn,jdbcType=BIT} ,
+            </if>
+            <if test="updateUser!=null">
+                update_user = #{updateUser,jdbcType=VARCHAR} ,
+            </if>
+            <if test="updateTime!=null">
+                update_time = #{updateTime,jdbcType=TIMESTAMP}
+            </if>
+        </trim>
+        WHERE
+        id = #{id}
+    </update>
+
+    <!--物理删除记录-->
+    <delete id="delete">
+        delete from security_login_setting
+        <include refid="listSecurityLoginSettingWhere"/>
+    </delete>
+
+    <!--全量查询-->
+    <select id="list" resultMap="securityLoginSettingResultMap">
+        SELECT
+        <include refid="SecurityLoginSettingColumns"/>
+        FROM security_login_setting
+        <include refid="listSecurityLoginSettingWhere"/>
+    </select>
+
+    <!--该方法适用于，获取的数据条数小于等于1 如有特殊需要自己实现-->
+    <select id="getDetailById" resultMap="securityLoginSettingResultMap">
+        SELECT
+        <include refid="SecurityLoginSettingColumns"/>
+        FROM security_login_setting
+        where id = #{id}
+    </select>
+</mapper>

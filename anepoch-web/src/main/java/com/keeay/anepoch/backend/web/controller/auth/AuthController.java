@@ -4,6 +4,8 @@ import com.keeay.anepoch.backend.biz.auth.AuthBiz;
 import com.keeay.anepoch.backend.biz.auth.AuthBizImpl;
 import com.keeay.anepoch.backend.biz.menuinfo.MenuInfoBiz;
 import com.keeay.anepoch.backend.biz.menuinfo.bo.MenuInfoBo;
+import com.keeay.anepoch.backend.biz.securityloginsetting.SecurityLoginSettingBiz;
+import com.keeay.anepoch.backend.biz.securityloginsetting.bo.SecurityLoginSettingBo;
 import com.keeay.anepoch.backend.web.controller.admin.common.WebDateUtils;
 import com.keeay.anepoch.backend.web.controller.admin.resource.response.ResourceNodeResponse;
 import lombok.Data;
@@ -55,6 +57,31 @@ public class AuthController {
     private AuthBizImpl authBizImpl;
     @Resource
     private MenuInfoBiz menuInfoBiz;
+    @Resource
+    private SecurityLoginSettingBiz securityLoginSettingBiz;
+
+    // ============================ 登录方式配置 ============================
+
+    /**
+     * 登录页获取登录方式配置（公开接口，无需登录）。
+     *
+     * <p>数据来源：用户中台「安全管理-登录安全」单行配置；无记录时由 Biz 自动写入默认值。
+     * 前端据此决定是否展示极验行为验证、短信登录入口，以及账密通过后是否需要 OTP 二次验证。</p>
+     */
+    @GetMapping("/login-options")
+    public Map<String, Object> loginOptions() {
+        SecurityLoginSettingBo setting = securityLoginSettingBiz.fetchSetting();
+        boolean geetestEnabled = Boolean.TRUE.equals(setting.getGeetestEnabled());
+        boolean smsEnabled = Boolean.TRUE.equals(setting.getSmsLoginEnabled());
+        boolean totpEnabled = Boolean.TRUE.equals(setting.getTotpEnabled());
+        log.info("登录页读取登录方式配置：geetestEnabled={}, smsEnabled={}, totpEnabled={}",
+                geetestEnabled, smsEnabled, totpEnabled);
+        Map<String, Object> m = new HashMap<>();
+        m.put("geetestEnabled", geetestEnabled);
+        m.put("smsEnabled", smsEnabled);
+        m.put("totpEnabled", totpEnabled);
+        return ok(m);
+    }
 
     // ============================ 账密登录 ============================
 
@@ -62,29 +89,40 @@ public class AuthController {
     public static class PasswordLoginReq {
         private String username;
         private String password;
-        /** 极验 v3 前端回调三参（可选，提交则后端先做极验校验） */
+        /** 极验 v3 前端回调三参（中台启用极验时必填） */
         private String geetestChallenge;
         private String geetestValidate;
         private String geetestSeccode;
+        /** 中台启用短信登录时必填：账号绑定手机号收到的短信验证码（手机号由后端按用户名查询） */
+        private String smsCode;
     }
 
-    /** 账密登录。带极验三参时先做极验校验。 */
+    /** 账密登录：极验、短信验证码是否必填由中台登录安全配置决定。 */
     @PostMapping("/login")
     public Map<String, Object> loginByPassword(@RequestBody PasswordLoginReq req) {
-        log.info("test");
         return ok(authBizImpl.loginByPassword(req.getUsername(), req.getPassword(),
-                req.getGeetestChallenge(), req.getGeetestValidate(), req.getGeetestSeccode()));
+                req.getGeetestChallenge(), req.getGeetestValidate(), req.getGeetestSeccode(),
+                req.getSmsCode()));
     }
 
     // ============================ 短信登录 ============================
 
     @Data
-    public static class SmsSendReq { private String phone; }
+    public static class SmsSendReq {
+        /** 登录页按用户名向账号绑定手机号发码 */
+        private String username;
+        /** 兼容按手机号发码 */
+        private String phone;
+    }
     @Data
     public static class SmsLoginReq { private String phone; private String smsCode; }
 
     @PostMapping("/sms/send")
     public Map<String, Object> sendSms(@RequestBody SmsSendReq req) {
+        // 优先按用户名向账号绑定手机号发送，避免登录页要求用户手动输入手机号
+        if (StringUtils.isNotBlank(req.getUsername())) {
+            return ok(authBizImpl.sendSmsCodeByUsername(req.getUsername()));
+        }
         return ok(authBiz.sendSmsCode(req.getPhone()));
     }
 

@@ -8,8 +8,6 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
-import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
-import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.ComponentScans;
 import org.springframework.context.annotation.EnableAspectJAutoProxy;
@@ -21,8 +19,6 @@ import org.springframework.context.annotation.EnableAspectJAutoProxy;
 @EnableConfigurationProperties
 @MapperScan("com.keeay.anepoch.backend.service.dao")
 @ComponentScans(value = {@ComponentScan("com.keeay.anepoch.base.commons"), @ComponentScan("com.keeay.anepoch.backend"), @ComponentScan("com.keeay.anepoch")})
-@EnableDiscoveryClient
-@EnableFeignClients(basePackages = "com.keeay.anepoch")
 @EnableAspectJAutoProxy
 public class Application extends SpringBootServletInitializer {
 

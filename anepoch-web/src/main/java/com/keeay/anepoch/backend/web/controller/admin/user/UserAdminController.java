@@ -10,6 +10,7 @@ import com.keeay.anepoch.backend.biz.userinfo.UserInfoBiz;
 import com.keeay.anepoch.backend.biz.userinfo.bo.UserInfoBo;
 import com.keeay.anepoch.backend.web.controller.admin.common.PageResponse;
 import com.keeay.anepoch.backend.web.controller.admin.common.WebDateUtils;
+import com.keeay.anepoch.backend.web.controller.admin.user.request.UserResetPasswordRequest;
 import com.keeay.anepoch.backend.web.controller.admin.user.request.UserSaveRequest;
 import com.keeay.anepoch.backend.web.controller.admin.user.response.UserItemResponse;
 import org.apache.commons.collections4.CollectionUtils;
@@ -94,6 +95,23 @@ public class UserAdminController {
             throw new BizException("用户id不能为空");
         }
         userInfoBiz.editById(buildSaveBo(request, true));
+    }
+
+    /**
+     * 重置用户密码
+     */
+    @PostMapping("resetPassword")
+    public void resetPassword(@RequestBody UserResetPasswordRequest request) {
+        if (Objects.isNull(request.getId())) {
+            throw new BizException("用户id不能为空");
+        }
+        if (StringUtils.isBlank(request.getPassword())) {
+            throw new BizException("新密码不能为空");
+        }
+        UserInfoBo userInfoBo = new UserInfoBo();
+        userInfoBo.setId(request.getId());
+        userInfoBo.setLoginPwd(request.getPassword());
+        userInfoBiz.resetPassword(userInfoBo);
     }
 
     /**

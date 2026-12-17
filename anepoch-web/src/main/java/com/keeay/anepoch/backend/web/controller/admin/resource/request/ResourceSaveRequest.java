@@ -40,9 +40,14 @@ public class ResourceSaveRequest implements Serializable {
     private String code;
 
     /**
-     * 目录/菜单为路由路径，接口为请求路径描述
+     * 目录/菜单为路由路径；按钮/接口为真实后端请求路径（支持 * 通配）
      */
     private String path;
+
+    /**
+     * 接口请求方法：GET/POST/PUT/DELETE，仅按钮/接口资源使用
+     */
+    private String httpMethod;
 
     /**
      * 同级排序

@@ -9,6 +9,7 @@
         <result property="parentMenuCode" column="parent_menu_code"/>
         <result property="menuName" column="menu_name"/>
         <result property="path" column="path"/>
+        <result property="httpMethod" column="http_method"/>
         <result property="iconUrl" column="icon_url"/>
         <result property="sort" column="sort"/>
         <result property="type" column="type"/>
@@ -20,7 +21,7 @@
 	<!-- 用于select查询公用抽取的列 -->
 	<sql id="MenuInfoColumns">
 	    <![CDATA[
-		id,menu_code,parent_menu_code,menu_name,path,icon_url,sort,type,create_time,create_user,update_time,update_user
+		id,menu_code,parent_menu_code,menu_name,path,http_method,icon_url,sort,type,create_time,create_user,update_time,update_user
 	    ]]>
 	</sql>
 	<!--sql where查询条件定义-->
@@ -41,6 +42,9 @@
 			</if>
 			<if test="path!=null">
 				AND path = #{path}
+			</if>
+			<if test="httpMethod!=null">
+				AND http_method = #{httpMethod}
 			</if>
 			<if test="iconUrl!=null">
 				AND icon_url = #{iconUrl}
@@ -119,6 +123,9 @@
 			<if test="path!=null">
 				path,
 			</if>
+			<if test="httpMethod!=null">
+				http_method,
+			</if>
 			<if test="iconUrl!=null">
 				icon_url,
 			</if>
@@ -156,6 +163,9 @@
 				</if>
 				<if test="path!=null">
 						#{path,jdbcType=VARCHAR},
+				</if>
+				<if test="httpMethod!=null">
+						#{httpMethod,jdbcType=VARCHAR},
 				</if>
 				<if test="iconUrl!=null">
 						#{iconUrl,jdbcType=VARCHAR},
@@ -195,6 +205,9 @@
 	        </if>
 	        <if test="path!=null">
 	        path = #{path,jdbcType=VARCHAR} ,
+	        </if>
+	        <if test="httpMethod!=null">
+	        http_method = #{httpMethod,jdbcType=VARCHAR} ,
 	        </if>
 	        <if test="iconUrl!=null">
 	        icon_url = #{iconUrl,jdbcType=VARCHAR} ,

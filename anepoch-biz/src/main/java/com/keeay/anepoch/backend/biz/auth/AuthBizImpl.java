@@ -319,6 +319,8 @@ public class AuthBizImpl implements AuthBiz {
         Set<String> roleCodes = loadRoleCodes(u.getUserCode());
         Map<String, Object> extras = new HashMap<>();
         extras.put("roles", Lists.newArrayList(roleCodes));
+        // 写入展示名，接口鉴权拦截器填充 UserContext 时直接使用，避免每次请求再查用户表
+        extras.put("user_name", u.getUserName());
 
         String token = JwtUtil.issue(u.getUserCode(), extras);
 

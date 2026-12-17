@@ -6,6 +6,7 @@ import com.keeay.anepoch.backend.biz.menuinfo.bo.MenuInfoBo;
 import com.keeay.anepoch.backend.web.controller.admin.common.WebDateUtils;
 import com.keeay.anepoch.backend.web.controller.admin.resource.request.ResourceSaveRequest;
 import com.keeay.anepoch.backend.web.controller.admin.resource.response.ResourceNodeResponse;
+import com.keeay.anepoch.backend.web.security.ApiPermissionRegistry;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -67,6 +68,8 @@ public class ResourceAdminController {
 
     @Resource
     private MenuInfoBiz menuInfoBiz;
+    @Resource
+    private ApiPermissionRegistry apiPermissionRegistry;
 
     /**
      * 查询资源树
@@ -99,11 +102,14 @@ public class ResourceAdminController {
         bo.setParentMenuCode(parentMenuCode);
         bo.setMenuName(StringUtils.trim(request.getName()));
         bo.setPath(request.getPath());
+        Integer type = parseType(request.getType());
+        bo.setType(type);
+        bo.setHttpMethod(resolveHttpMethod(type, request.getHttpMethod()));
         bo.setSort(request.getSort());
-        bo.setType(parseType(request.getType()));
         bo.setCreateTime(java.time.LocalDateTime.now());
         bo.setCreateUser(com.keeay.anepoch.backend.commons.context.UserContext.getUser().getUserName());
         menuInfoBiz.add(bo);
+        apiPermissionRegistry.refresh();
     }
 
     /**
@@ -137,9 +143,12 @@ public class ResourceAdminController {
         bo.setParentMenuCode(parentMenuCode);
         bo.setMenuName(StringUtils.trim(request.getName()));
         bo.setPath(request.getPath());
+        Integer type = parseType(request.getType());
+        bo.setType(type);
+        bo.setHttpMethod(resolveHttpMethod(type, request.getHttpMethod()));
         bo.setSort(request.getSort());
-        bo.setType(parseType(request.getType()));
         menuInfoBiz.editById(bo);
+        apiPermissionRegistry.refresh();
     }
 
     /**
@@ -152,6 +161,7 @@ public class ResourceAdminController {
                 .findFirst()
                 .orElseThrow(() -> new BizException("资源不存在"));
         menuInfoBiz.removeByCode(currentNode.getMenuCode());
+        apiPermissionRegistry.refresh();
     }
 
     private String resolveParentCode(Long parentId, List<MenuInfoBo> flatList) {
@@ -187,6 +197,20 @@ public class ResourceAdminController {
             throw new BizException("非法的资源类型");
         }
         return type;
+    }
+
+    /**
+     * 仅按钮/接口资源维护 HTTP 方法；目录、菜单强制为空，避免误配。
+     */
+    private String resolveHttpMethod(Integer type, String httpMethod) {
+        if (Objects.isNull(type) || (type != 2 && type != 3) || StringUtils.isBlank(httpMethod)) {
+            return null;
+        }
+        String method = StringUtils.upperCase(StringUtils.trim(httpMethod));
+        if (!StringUtils.equalsAny(method, "GET", "POST", "PUT", "DELETE", "PATCH")) {
+            throw new BizException("非法的请求方法，仅支持 GET/POST/PUT/DELETE/PATCH");
+        }
+        return method;
     }
 
     private List<MenuInfoBo> flatten(List<MenuInfoBo> treeList) {
@@ -231,6 +255,7 @@ public class ResourceAdminController {
         response.setName(bo.getMenuName());
         response.setCode(bo.getMenuCode());
         response.setPath(bo.getPath());
+        response.setHttpMethod(bo.getHttpMethod());
         response.setSort(bo.getSort());
         //menu_info 表暂无状态列，统一视为启用
         response.setStatus(1);

@@ -263,6 +263,7 @@ public class AuthController {
         r.setName(bo.getMenuName());
         r.setCode(bo.getMenuCode());
         r.setPath(bo.getPath());
+        r.setHttpMethod(bo.getHttpMethod());
         r.setSort(bo.getSort() == null ? 0 : bo.getSort());
         r.setStatus(1);
         r.setCreatedAt(WebDateUtils.format(bo.getCreateTime()));

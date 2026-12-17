@@ -22,6 +22,8 @@ public class MenuInfo implements Serializable {
 	private String menuName;
 	/** 菜单路径 */
 	private String path;
+	/** 接口请求方法：GET/POST/PUT/DELETE，仅按钮/接口资源使用 */
+	private String httpMethod;
 	/** 菜单icon地址 */
 	private String iconUrl;
 	/** 排序字段，越小越靠前 */

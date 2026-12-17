@@ -41,9 +41,14 @@ public class ResourceNodeResponse implements Serializable {
     private String code;
 
     /**
-     * 路由路径或请求路径描述
+     * 路由路径或真实请求路径
      */
     private String path;
+
+    /**
+     * 接口请求方法：GET/POST/PUT/DELETE，仅按钮/接口资源使用
+     */
+    private String httpMethod;
 
     /**
      * 同级排序

@@ -36,6 +36,10 @@ public class MenuInfoBo implements Serializable {
      */
     private String path;
     /**
+     * 接口请求方法：GET/POST/PUT/DELETE，仅按钮/接口资源使用
+     */
+    private String httpMethod;
+    /**
      * 菜单icon地址
      */
     private String iconUrl;
